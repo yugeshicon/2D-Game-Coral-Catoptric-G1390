@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>G1390: Coral Catoptric — Bioluminescent Reef Strategy</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23050d17'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%2338f2d1' stroke-width='4'/%3E%3Cpath d='M16 46L32 16L48 46Z' fill='none' stroke='%23ffd166' stroke-width='3.5' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- Ambient reef backdrop layer -->
+    <div class="ambient-backdrop" aria-hidden="true">
+      <div class="ambient-caustics"></div>
+      <div class="ambient-glow ambient-glow--teal"></div>
+      <div class="ambient-glow ambient-glow--amber"></div>
+    </div>
+
+    <!-- =========================================================
+         SCREEN 1: MAIN MENU
+         ========================================================= -->
+    <section class="screen screen--active" id="screen-menu" aria-labelledby="menuTitle">
+      <div class="menu-layout">
+        <header class="brand-header">
+          <div class="brand-badge">
+            <span class="badge-dot"></span>
+            <span>G1390 · Atoll-Current Catoptric Strategy</span>
+          </div>
+          <h1 class="game-title" id="menuTitle">Coral Catoptric</h1>
+          <p class="game-subtitle">
+            Redirect sunbeams across bioluminescent reef shelves. Align parabolic coral mirrors, ride reversing ebb and flood tides, and steer clear of calcifying tide barriers.
+          </p>
+        </header>
+
+        <div class="menu-card glass-panel">
+          <div class="menu-stats" id="menuProgressSummary">
+            <div class="stat-pill">
+              <span class="stat-label">Unlocked</span>
+              <span class="stat-value" id="menuUnlockedCount">1 / 3 Levels</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-label">Completed</span>
+              <span class="stat-value" id="menuCompletedCount">0 / 3</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-label">Best Score</span>
+              <span class="stat-value" id="menuBestScore">0</span>
+            </div>
+          </div>
+
+          <nav class="menu-actions" aria-label="Main menu navigation">
+            <button type="button" class="btn btn--primary btn--lg" id="btnPlayContinue">
+              <span class="btn-icon" aria-hidden="true">▶</span>
+              <span id="btnPlayContinueLabel">Start Reef Expedition</span>
+            </button>
+            <button type="button" class="btn btn--secondary" id="btnOpenLevels">
+              <span class="btn-icon" aria-hidden="true">◈</span>
+              <span>Level Select</span>
+            </button>
+            <button type="button" class="btn btn--secondary" id="btnOpenIntro">
+              <span class="btn-icon" aria-hidden="true">✦</span>
+              <span>Briefing &amp; Lore</span>
+            </button>
+            <button type="button" class="btn btn--secondary" id="btnOpenHelp">
+              <span class="btn-icon" aria-hidden="true">?</span>
+              <span>How to Play</span>
+            </button>
+          </nav>
+
+          <div class="menu-footer-controls">
+            <button type="button" class="btn btn--ghost btn--sm" id="btnMenuAudioToggle" aria-pressed="false">
+              <span id="menuAudioIcon" aria-hidden="true">🔊</span>
+              <span id="menuAudioText">Audio: On</span>
+            </button>
+            <button type="button" class="btn btn--ghost btn--sm" id="btnResetProgress">
+              <span>Reset Progress</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 2: GAME INTRODUCTION / BRIEFING
+         ========================================================= -->
+    <section class="screen" id="screen-intro" aria-labelledby="introTitle" hidden>
+      <div class="panel-container glass-panel">
+        <header class="panel-header">
+          <button type="button" class="btn btn--ghost btn--sm" data-nav="menu">← Back to Menu</button>
+          <span class="eyebrow">Expedition Briefing</span>
+          <h2 class="panel-title" id="introTitle">The Bioluminescent Catoptric Network</h2>
+        </header>
+
+        <div class="intro-grid">
+          <article class="info-card">
+            <div class="info-card__badge">01 · Solar Mirrors</div>
+            <h3>Tilt Parabolic Reflectors</h3>
+            <p>
+              Ancient coral-mounted mirrors catch descending surface sunbeams. Drag a reflector directly or use your keyboard to angle its polished dish and chain reflections across the reef shelf.
+            </p>
+          </article>
+          <article class="info-card">
+            <div class="info-card__badge">02 · Tide Currents</div>
+            <h3>Ebb &amp; Flood Reversals</h3>
+            <p>
+              In deeper channels, reversing atoll currents gently tug buoyant reflectors off-angle and shift which optical corridors remain open. Watch the Tide Phase gauge and re-trim before drift breaks your lock.
+            </p>
+          </article>
+          <article class="info-card">
+            <div class="info-card__badge">03 · Reef Hazards</div>
+            <h3>Calcifying Tide Barriers</h3>
+            <p>
+              Mineral barrier plates pulse amber before calcifying solid. Striking an active barrier scatters your beam and damages Reef Integrity—reposition swiftly when warning crystals flare.
+            </p>
+          </article>
+        </div>
+
+        <footer class="panel-footer">
+          <button type="button" class="btn btn--secondary" data-nav="levels">Choose Level</button>
+          <button type="button" class="btn btn--primary" id="btnIntroStart">Begin Level 1 →</button>
+        </footer>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 3: LEVEL SELECTION
+         ========================================================= -->
+    <section class="screen" id="screen-levels" aria-labelledby="levelsTitle" hidden>
+      <div class="panel-container panel-container--wide glass-panel">
+        <header class="panel-header">
+          <button type="button" class="btn btn--ghost btn--sm" data-nav="menu">← Main Menu</button>
+          <span class="eyebrow">Atoll Reef Sectors</span>
+          <h2 class="panel-title" id="levelsTitle">Select a Stage</h2>
+          <p class="panel-subtitle">Complete each reef sector to unlock the next tide depth.</p>
+        </header>
+
+        <div class="levels-grid" id="levelsGrid" role="list">
+          <!-- Populated dynamically by js/ui.js -->
+        </div>
+
+        <footer class="panel-footer">
+          <button type="button" class="btn btn--ghost" data-nav="help">Controls &amp; Mechanics</button>
+        </footer>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 4: INSTRUCTIONS & HELP
+         ========================================================= -->
+    <section class="screen" id="screen-help" aria-labelledby="helpTitle" hidden>
+      <div class="panel-container glass-panel">
+        <header class="panel-header">
+          <button type="button" class="btn btn--ghost btn--sm" id="btnHelpBack">← Back</button>
+          <span class="eyebrow">Operator Manual</span>
+          <h2 class="panel-title" id="helpTitle">How to Play Coral Catoptric</h2>
+        </header>
+
+        <div class="help-columns">
+          <div class="help-block">
+            <h3>Controls</h3>
+            <ul class="key-list">
+              <li><kbd>Drag</kbd> / <kbd>Touch</kbd> on a reflector dish to aim its normal vector directly.</li>
+              <li><kbd>Click</kbd> a reflector + <kbd>Scroll Wheel</kbd> for smooth rotational adjustment.</li>
+              <li><kbd>1</kbd>–<kbd>5</kbd> or <kbd>Tab</kbd> cycles between reflector nodes.</li>
+              <li><kbd>←</kbd> / <kbd>→</kbd> or <kbd>A</kbd> / <kbd>D</kbd> tilts the selected reflector (hold <kbd>Shift</kbd> for fine precision).</li>
+              <li><kbd>P</kbd> or <kbd>Esc</kbd> pauses · <kbd>R</kbd> restarts the current stage.</li>
+            </ul>
+          </div>
+
+          <div class="help-block">
+            <h3>Rules &amp; Scoring</h3>
+            <ul class="rule-list">
+              <li><strong>Reflective Face:</strong> Only the luminous concave front face reflects sunbeams. The armored back shell absorbs rays.</li>
+              <li><strong>Solar Receivers:</strong> Keep a beam concentrated on a receiver until it reaches <strong>100% Locked</strong>. Dual-flux cores require two simultaneous beams to charge rapidly.</li>
+              <li><strong>Calcifying Barriers:</strong> Flashing amber/magenta bars signal imminent calcification. Do not leave beams hitting an active solid barrier or <strong>Reef Integrity</strong> will drop.</li>
+              <li><strong>Victory &amp; Stars:</strong> Lock all receivers before time or Reef Integrity runs out to unlock the next shelf and earn up to 3 stars.</li>
+            </ul>
+          </div>
+        </div>
+
+        <footer class="panel-footer">
+          <button type="button" class="btn btn--primary" data-nav="levels">Go to Level Select</button>
+        </footer>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 5: GAMEPLAY WORKSPACE
+         ========================================================= -->
+    <section class="screen screen--game" id="screen-game" aria-label="Gameplay Area" hidden>
+      <!-- Top HUD Bar -->
+      <header class="hud-bar glass-panel">
+        <div class="hud-group hud-group--identity">
+          <span class="hud-level-badge" id="hudLevelBadge">Level 1</span>
+          <div class="hud-title-stack">
+            <h2 class="hud-level-name" id="hudLevelName">Shallow Reef Threshold</h2>
+            <span class="hud-objective" id="hudObjectiveText">Receivers: 0 / 1</span>
+          </div>
+        </div>
+
+        <div class="hud-group hud-group--metrics">
+          <div class="hud-metric">
+            <span class="hud-label">Tide Phase</span>
+            <div class="tide-pill" id="hudTidePill">
+              <span class="tide-arrow" id="hudTideArrow" aria-hidden="true">≈</span>
+              <span id="hudTideLabel">Calm</span>
+              <span class="tide-timer" id="hudTideCountdown"></span>
+            </div>
+          </div>
+
+          <div class="hud-metric hud-metric--bar">
+            <div class="hud-label-row">
+              <span class="hud-label">Reef Integrity</span>
+              <span class="hud-value" id="hudIntegrityText">100%</span>
+            </div>
+            <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" id="hudIntegrityMeter">
+              <div class="meter-fill meter-fill--integrity" id="hudIntegrityFill"></div>
+            </div>
+          </div>
+
+          <div class="hud-metric">
+            <span class="hud-label">Time Left</span>
+            <span class="hud-timer" id="hudTimeLeft">03:00</span>
+          </div>
+        </div>
+
+        <div class="hud-group hud-group--actions">
+          <button type="button" class="btn btn--icon" id="btnGameAudio" title="Toggle Audio" aria-label="Toggle Audio" aria-pressed="false">🔊</button>
+          <button type="button" class="btn btn--icon" id="btnGameHelp" title="How to Play" aria-label="How to Play">?</button>
+          <button type="button" class="btn btn--icon" id="btnGameRestart" title="Restart Level (R)" aria-label="Restart Level">↻</button>
+          <button type="button" class="btn btn--secondary btn--sm" id="btnGamePause" aria-label="Pause Game">Pause</button>
+        </div>
+      </header>
+
+      <!-- Main Canvas Stage -->
+      <main class="canvas-stage" id="canvasStage">
+        <canvas id="gameCanvas" width="1200" height="700" aria-label="Coral Catoptric optical puzzle board"></canvas>
+
+        <!-- Dynamic Status Banner / Feedback Toast -->
+        <div class="hud-banner" id="hudStatusBanner" role="status" aria-live="polite" hidden>
+          <span id="hudStatusText"></span>
+        </div>
+
+        <!-- =====================================================
+             OVERLAY: PAUSE
+             ===================================================== -->
+        <div class="overlay" id="overlay-pause" role="dialog" aria-modal="true" aria-labelledby="pauseTitle" hidden>
+          <div class="overlay-card glass-panel">
+            <span class="eyebrow">Expedition Paused</span>
+            <h2 id="pauseTitle">Tide Suspended</h2>
+            <p class="overlay-desc" id="pauseSubtitle">Take a moment to plan your next reflection angle.</p>
+            <div class="overlay-actions">
+              <button type="button" class="btn btn--primary" id="btnPauseResume">Resume</button>
+              <button type="button" class="btn btn--secondary" id="btnPauseRestart">Restart Level</button>
+              <button type="button" class="btn btn--secondary" id="btnPauseLevels">Level Select</button>
+              <button type="button" class="btn btn--ghost" id="btnPauseMenu">Main Menu</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- =====================================================
+             OVERLAY: LEVEL COMPLETE
+             ===================================================== -->
+        <div class="overlay" id="overlay-complete" role="dialog" aria-modal="true" aria-labelledby="completeTitle" hidden>
+          <div class="overlay-card glass-panel">
+            <span class="eyebrow eyebrow--success">Sector Stabilized</span>
+            <h2 id="completeTitle">Level Complete!</h2>
+            <div class="star-row" id="completeStars" aria-label="Earned stars"></div>
+            <p class="overlay-desc" id="completeSummary"></p>
+            <div class="result-stats" id="completeStats"></div>
+            <div class="unlock-callout" id="completeUnlockCallout" hidden></div>
+            <div class="overlay-actions">
+              <button type="button" class="btn btn--primary" id="btnCompleteNext">Continue to Next Level →</button>
+              <button type="button" class="btn btn--secondary" id="btnCompleteReplay">Replay Level</button>
+              <button type="button" class="btn btn--ghost" id="btnCompleteMenu">Main Menu</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- =====================================================
+             OVERLAY: GAME OVER
+             ===================================================== -->
+        <div class="overlay" id="overlay-gameover" role="dialog" aria-modal="true" aria-labelledby="gameoverTitle" hidden>
+          <div class="overlay-card glass-panel">
+            <span class="eyebrow eyebrow--danger">Signal Lost</span>
+            <h2 id="gameoverTitle">Reef Channel Collapsed</h2>
+            <p class="overlay-desc" id="gameoverReason">Calcifying barriers overwhelmed the catoptric network.</p>
+            <div class="result-stats" id="gameoverStats"></div>
+            <div class="overlay-actions">
+              <button type="button" class="btn btn--primary" id="btnGameoverRetry">Try Again</button>
+              <button type="button" class="btn btn--secondary" id="btnGameoverLevels">Level Select</button>
+              <button type="button" class="btn btn--ghost" id="btnGameoverMenu">Main Menu</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- =====================================================
+             OVERLAY: FINAL VICTORY (ALL 3 LEVELS CLEARED)
+             ===================================================== -->
+        <div class="overlay" id="overlay-victory" role="dialog" aria-modal="true" aria-labelledby="victoryTitle" hidden>
+          <div class="overlay-card overlay-card--victory glass-panel">
+            <span class="eyebrow eyebrow--success">Atoll Network Restored</span>
+            <h2 id="victoryTitle">Master of the Coral Catoptric</h2>
+            <div class="star-row" id="victoryStars" aria-label="Total stars earned"></div>
+            <p class="overlay-desc">
+              You harmonized all three bioluminescent reef shelves, channeling surface sunbeams through reversing ebb and flood tides without surrendering to calcification.
+            </p>
+            <div class="result-stats" id="victoryStats"></div>
+            <div class="overlay-actions">
+              <button type="button" class="btn btn--primary" id="btnVictoryReplayAll">Replay Level 3</button>
+              <button type="button" class="btn btn--secondary" id="btnVictoryLevels">Level Select</button>
+              <button type="button" class="btn btn--ghost" id="btnVictoryMenu">Main Menu</button>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Bottom Control Dock (Interactive node selector & touch/keyboard assist) -->
+      <footer class="control-dock glass-panel">
+        <div class="dock-node-info">
+          <button type="button" class="btn btn--ghost btn--sm" id="btnPrevNode" aria-label="Previous Reflector">‹ Prev</button>
+          <div class="dock-selected" id="dockSelectedReadout">
+            <span class="dock-node-tag" id="dockNodeName">Node 1</span>
+            <span class="dock-node-angle" id="dockNodeAngle">0.0°</span>
+            <span class="dock-node-type" id="dockNodeType">Anchored</span>
+          </div>
+          <button type="button" class="btn btn--ghost btn--sm" id="btnNextNode" aria-label="Next Reflector">Next ›</button>
+        </div>
+
+        <div class="dock-tilt-controls" role="group" aria-label="Reflector tilt controls">
+          <button type="button" class="btn btn--secondary btn--sm tilt-btn" data-tilt="-12" aria-label="Tilt counter-clockwise 12 degrees">↺ 12°</button>
+          <button type="button" class="btn btn--secondary btn--sm tilt-btn" data-tilt="-2" aria-label="Fine tilt counter-clockwise 2 degrees">↺ 2°</button>
+          <button type="button" class="btn btn--secondary btn--sm tilt-btn" data-tilt="2" aria-label="Fine tilt clockwise 2 degrees">2° ↻</button>
+          <button type="button" class="btn btn--secondary btn--sm tilt-btn" data-tilt="12" aria-label="Tilt clockwise 12 degrees">12° ↻</button>
+        </div>
+
+        <p class="dock-hint" id="dockHintText">
+          Drag any mirror dish directly or use ← / → to tilt.
+        </p>
+      </footer>
+    </section>
+  </div>
+
+  <!-- Ordered vanilla JS modules (compatible with both file:// and HTTP servers) -->
+  <script defer src="js/config.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/levels.js"></script>
+  <script defer src="js/physics.js"></script>
+  <script defer src="js/state.js"></script>
+  <script defer src="js/renderer.js"></script>
+  <script defer src="js/input.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>
